@@ -92,12 +92,12 @@ let
 in
 stdenv.mkDerivation {
   inherit pname version;
-
+  # "https://cheatengine.org/download/CheatEngineLinux773.zip"
   src = fetchurl {
     url = "https://cheatengine.org/download/CheatEngineLinux${
       lib.replaceStrings [ "." ] [ "" ] version
     }.zip";
-    hash = "sha256-M2dqvTt5/vo/YudxLlUpry/Rp0eQ8ITjlQWSrJ6WEME=";
+    hash = "sha256-Vcri6FMgDB9j5G8LSpaBc/ji8QUtWMqx/P/i/AgKM+4=";
   };
 
   nativeBuildInputs = [
@@ -122,40 +122,42 @@ stdenv.mkDerivation {
   dontStrip = true;
   dontWrapQtApps = true;
 
-  installPhase = let
-    dirName = "CheatEngineLinux${lib.replaceStrings ["."] [""] version}";
-  in ''
-    runHook preInstall
+  installPhase =
+    let
+      dirName = "CheatEngineLinux${lib.replaceStrings [ "." ] [ "" ] version}";
+    in
+    ''
+      runHook preInstall
 
-    # Install the application files
-    mkdir -p "$out/opt/cheatengine"
-    if [ -d "${dirName}" ]; then
-      cp -r "${dirName}"/* "$out/opt/cheatengine/"
-    else
-      cp -r ./* "$out/opt/cheatengine/"
-    fi
+      # Install the application files
+      mkdir -p "$out/opt/cheatengine"
+      if [ -d "${dirName}" ]; then
+        cp -r "${dirName}"/* "$out/opt/cheatengine/"
+      else
+        cp -r ./* "$out/opt/cheatengine/"
+      fi
 
-    # Make main binary executable
-    chmod +x "$out/opt/cheatengine/cheatengine-x86_64"
+      # Make main binary executable
+      chmod +x "$out/opt/cheatengine/cheatengine-x86_64"
 
-    # Make tutorial binary executable if it exists
-    if [ -f "$out/opt/cheatengine/gtutorial-x86_64" ]; then
-      chmod +x "$out/opt/cheatengine/gtutorial-x86_64"
-    fi
+      # Make tutorial binary executable if it exists
+      if [ -f "$out/opt/cheatengine/gtutorial-x86_64" ]; then
+        chmod +x "$out/opt/cheatengine/gtutorial-x86_64"
+      fi
 
-    # Create wrapper script
-    mkdir -p "$out/bin"
-    makeWrapper "$out/opt/cheatengine/cheatengine-x86_64" "$out/bin/cheatengine" \
-      --prefix LD_LIBRARY_PATH : "$out/opt/cheatengine" \
-      --prefix LD_LIBRARY_PATH : "${libPath}" \
-      --chdir "$out/opt/cheatengine"
+      # Create wrapper script
+      mkdir -p "$out/bin"
+      makeWrapper "$out/opt/cheatengine/cheatengine-x86_64" "$out/bin/cheatengine" \
+        --prefix LD_LIBRARY_PATH : "$out/opt/cheatengine" \
+        --prefix LD_LIBRARY_PATH : "${libPath}" \
+        --chdir "$out/opt/cheatengine"
 
-    # Install icon
-    mkdir -p "$out/share/icons/hicolor/128x128/apps"
-    cp ${./cheatengine.png} "$out/share/icons/hicolor/128x128/apps/cheatengine.png"
+      # Install icon
+      mkdir -p "$out/share/icons/hicolor/128x128/apps"
+      cp ${./cheatengine.png} "$out/share/icons/hicolor/128x128/apps/cheatengine.png"
 
-    runHook postInstall
-  '';
+      runHook postInstall
+    '';
 
   preFixup = ''
     gappsWrapperArgs+=(
